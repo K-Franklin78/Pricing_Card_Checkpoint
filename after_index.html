@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing Cards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 2rem 1rem;
+        }
+
+        .pricing-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 1rem;
+        }
+
+        .pricing-card {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .pricing-card:focus-within {
+            outline: 2px solid #007bff;
+            outline-offset: 2px;
+        }
+
+        .pricing-card__title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-card__price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #27ae60;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-card__period {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-card__features {
+            list-style: none;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .pricing-card__feature {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #ecf0f1;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .pricing-card__feature:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-card__feature::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .pricing-card__cta {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            min-height: 48px;
+        }
+
+        .pricing-card__cta:hover {
+            background: linear-gradient(135deg, #0056b3, #004085);
+            transform: translateY(-2px);
+        }
+
+        .pricing-card__cta:focus {
+            outline: 2px solid #007bff;
+            outline-offset: 2px;
+        }
+
+        .pricing-card__cta:active {
+            transform: translateY(0);
+        }
+
+        /* Accessibility: Respect reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            .pricing-card,
+            .pricing-card:hover,
+            .pricing-card__cta,
+            .pricing-card__cta:hover,
+            .pricing-card__cta:active {
+                transition: none;
+                transform: none;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .pricing-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .pricing-card {
+                padding: 1.5rem;
+            }
+
+            .pricing-card__price {
+                font-size: 2rem;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .pricing-card {
+                border: 2px solid #000;
+            }
+
+            .pricing-card__cta {
+                border: 2px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="pricing-container" role="main" aria-label="Pricing plans">
+        <!-- Pricing cards will be dynamically generated here -->
+    </main>
+
+    <script>
+        /**
+         * Creates a pricing card DOM element with the specified configuration
+         * @param {Object} config - Configuration object for the pricing card
+         * @param {string} config.title - The title of the pricing plan
+         * @param {string} config.price - The price amount
+         * @param {string} config.period - The billing period (e.g., "/month", "/year")
+         * @param {string[]} config.features - Array of feature descriptions
+         * @param {string} config.ctaText - Text for the call-to-action button
+         * @param {Function} config.onClick - Click handler function for the CTA button
+         * @returns {HTMLElement} The pricing card DOM element
+         */
+        function createPricingCard({ title, price, period, features, ctaText, onClick }) {
+            // Validate required parameters
+            if (!title || !price || !ctaText) {
+                throw new Error('Title, price, and ctaText are required parameters');
+            }
+
+            // Create the main card container
+            const card = document.createElement('article');
+            card.className = 'pricing-card';
+            card.setAttribute('role', 'article');
+            card.setAttribute('aria-labelledby', `card-title-${Date.now()}`);
+
+            // Create title
+            const titleElement = document.createElement('h2');
+            titleElement.className = 'pricing-card__title';
+            titleElement.id = `card-title-${Date.now()}`;
+            titleElement.textContent = title;
+
+            // Create price section
+            const priceElement = document.createElement('div');
+            priceElement.className = 'pricing-card__price';
+            priceElement.textContent = price;
+
+            // Create period
+            const periodElement = document.createElement('div');
+            periodElement.className = 'pricing-card__period';
+            periodElement.textContent = period || '';
+
+            // Create features list
+            const featuresList = document.createElement('ul');
+            featuresList.className = 'pricing-card__features';
+            featuresList.setAttribute('role', 'list');
+
+            if (features && Array.isArray(features)) {
+                features.forEach(feature => {
+                    const featureItem = document.createElement('li');
+                    featureItem.className = 'pricing-card__feature';
+                    featureItem.textContent = feature;
+                    featuresList.appendChild(featureItem);
+                });
+            }
+
+            // Create CTA button
+            const ctaButton = document.createElement('button');
+            ctaButton.className = 'pricing-card__cta';
+            ctaButton.textContent = ctaText;
+            ctaButton.setAttribute('type', 'button');
+            ctaButton.setAttribute('aria-label', `${ctaText} for ${title} plan`);
+
+            // Add click handler if provided
+            if (typeof onClick === 'function') {
+                ctaButton.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    onClick({ title, price, period, features });
+                });
+            }
+
+            // Assemble the card
+            card.appendChild(titleElement);
+            card.appendChild(priceElement);
+            if (period) {
+                card.appendChild(periodElement);
+            }
+            card.appendChild(featuresList);
+            card.appendChild(ctaButton);
+
+            return card;
+        }
+
+        // Example usage: Create and add pricing cards to the page
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.pricing-container');
+            
+            // Sample pricing data
+            const pricingData = [
+                {
+                    title: 'Basic Plan',
+                    price: '$9.99',
+                    period: '/month',
+                    features: [
+                        '1 GB Storage',
+                        'Basic Support',
+                        'All Core Features',
+                        'Email Support'
+                    ],
+                    ctaText: 'Start Trial',
+                    onClick: (plan) => {
+                        console.log('Selected plan:', plan);
+                        alert(`You selected the ${plan.title} for ${plan.price}${plan.period}`);
+                    }
+                },
+                {
+                    title: 'Pro Plan',
+                    price: '$19.99',
+                    period: '/month',
+                    features: [
+                        '10 GB Storage',
+                        'Priority Support',
+                        'All Core Features',
+                        'Advanced Analytics',
+                        'API Access',
+                        '24/7 Support'
+                    ],
+                    ctaText: 'Get Started',
+                    onClick: (plan) => {
+                        console.log('Selected plan:', plan);
+                        alert(`You selected the ${plan.title} for ${plan.price}${plan.period}`);
+                    }
+                },
+                {
+                    title: 'Enterprise Plan',
+                    price: '$49.99',
+                    period: '/month',
+                    features: [
+                        'Unlimited Storage',
+                        'Dedicated Support',
+                        'All Features',
+                        'Custom Integrations',
+                        'Advanced Security',
+                        'SLA Guarantee',
+                        'Onboarding Support'
+                    ],
+                    ctaText: 'Contact Sales',
+                    onClick: (plan) => {
+                        console.log('Selected plan:', plan);
+                        alert(`You selected the ${plan.title} for ${plan.price}${plan.period}`);
+                    }
+                }
+            ];
+
+            // Create and append pricing cards
+            pricingData.forEach(data => {
+                try {
+                    const card = createPricingCard(data);
+                    container.appendChild(card);
+                } catch (error) {
+                    console.error('Error creating pricing card:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
